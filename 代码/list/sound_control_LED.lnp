@@ -1,0 +1,11 @@
+".\list\main.obj",
+".\list\STC8G_H_ADC.obj",
+".\list\STC8G_H_Delay.obj",
+".\list\STC8G_H_GPIO.obj",
+".\list\STC8G_H_UART.obj",
+".\list\STC8G_H_NVIC.obj",
+".\list\STC8G_H_RTC.obj",
+".\list\Hardware_Init.obj" 
+TO ".\list\sound_control_LED" 
+
+PRINT(".\list\sound_control_LED.map") REMOVEUNUSED 

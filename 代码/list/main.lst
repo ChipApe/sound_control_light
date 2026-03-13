@@ -1,0 +1,316 @@
+C51 COMPILER V9.01   MAIN                                                                  02/22/2026 21:10:43 PAGE 1   
+
+
+C51 COMPILER V9.01, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\list\main.obj
+COMPILER INVOKED BY: D:\my_software\keil_C51\C51\BIN\C51.EXE main.c OMF2 BROWSE DEBUG PRINT(.\list\main.lst) OBJECT(.\li
+                    -st\main.obj)
+
+line level    source
+
+   1          #include "main.h"
+   2          #include "Hardware_Init.h"
+   3          
+   4          /* **************       ¹¦ÄÜËµÃ÷        ****************
+   5          ³ÌÐòÉÏµçºóÊ×ÏÈ½øÐÐÈíÓ²¼þµÄ³õÊ¼»¯£¬È»ºó¾Í½øÈëÖ÷Ñ­»·£¬
+   6          Ö÷Ñ­»·ÖÐÏÈÊÇ²ÉÑùÁÁ¶È£¬È»ºó¸ù¾Ý²ÉÑùÖµÅÐ¶ÏÁÁ¶È¼¶±ð£¬Èç¹ûÊÇ£º
+   7                  1.´óÓÚ ADC_Brightness_1: £¨¶ÔÓ¦ÁÁ¶È×´Ì¬Îª BIG_BRIGHT£©
+   8                          ÉèÖÃË¯ÃßÊ±¼äÎª SLEEP_BIG_BRIGHT
+   9                          ¶Ôï®µç³ØÊä³öµçÑ¹½øÐÐ²ÉÑù£¬Èç¹û´óÓÚ CHARGE_ON_THRESHOLD ¾Í¿ªÆô³äµç£¬Ð¡ÓÚ CHARGE_OFF_THRESHOLD ¾ÍÍ£Ö¹³äµç
+  10                  2.Ð¡ÓÚ ADC_Brightness_1£¬´óÓÚ ADC_Brightness_2£º£¨¶ÔÓ¦ÁÁ¶È×´Ì¬Îª SMALL_BRIGHT£©
+  11                          ÉèÖÃË¯ÃßÊ±¼äÎª SLEEP_SMALL_BRIGHT
+  12                          µ±¹âÕÕÇ¿¶ÈÐ¡ÓÚ CHARGE_BRIGHT_LOW_THRESSHOLD Ê±£¬¾ÍÍ£Ö¹Ì«ÑôÄÜ³äµç
+  13                  3.Ð¡ÓÚ ADC_Brightness_2£¬´óÓÚ ADC_Brightness_3£º£¨¶ÔÓ¦ÁÁ¶È×´Ì¬Îª SMALL_DARK£©
+  14                          ÉèÖÃË¯ÃßÊ±¼äÎª SLEEP_SMALL_DARK
+  15                  4.Ð¡ÓÚ ADC_Brightness_3£º£¨¶ÔÓ¦ÁÁ¶È×´Ì¬Îª BIG_DARK£©
+  16                          ÉèÖÃË¯ÃßÊ±¼äÎª SLEEP_BIG_DARK
+  17                          ¶ÔÍâ½ÓÉùÒôÇ¿¶È½øÐÐ¼ì²â£¬Èç¹û´óÓÚ SOUND_THRESHOLD ¾ÍµãÁÁ LED£¬µãÁÁÊ±¼äÎª LED_OPEN_TIME£¬Èç¹ûµãÁÁÆÚ¼äÖØÐÂ´
+             -óÓÚ SOUND_THRESHOLD£¬¾ÍÖØÐÂ¼ÆÊ±
+  18                          
+  19          ×îºó½øÈëË¯ÃßÄ£Ê½£¬µÈ´ý RTC ÖÐ¶Ï»½ÐÑ
+  20          
+  21          £¡£¡×¢ÒâÊÂÏî£ºÔÚÉÕÂ¼³ÌÐòÇ°£¨ºó£©£¬ÐèÒª×¢ÒâMCUµÄRXD²»Òª±»ÉÕ»Ù£¬¾ßÌå²½ÖèÈçÏÂ£º
+  22          £¡£¡ÉÕÂ¼³ÌÐòÇ°£¬±ØÐëÏÈ¹Ø±ÕµçÔ´¿ª¹Ø£¬ÔÙÁ¬½ÓÉÏMCUµÄRXD£¬×îºóÔÙ½øÐÐÉÕÂ¼£¨·ñÔò¿ÉÄÜ»áÉÕ»ÙMCUµÄRXD¡¢CH340µÄTXD£©
+             -£¡£¡
+  23          £¡£¡ÉÕÂ¼Íê³Éºó£¬Ò²±ØÐëÏÈ¹Ø±ÕµçÔ´¿ª¹Ø£¬È»ºó°ÎÏÂCH340µÄTXD£¨MCUµÄRXD£©Ïß£¬×îºóÔÙ¿ªÊ¼ÔËÐÐ³ÌÐò£¡£¡
+  24          
+  25          ***************************************** */
+  26          
+  27          
+  28          
+  29          SYS_t sys1 = {0};               // ÏµÍ³1
+  30          
+  31          /******************** Èí¼þÏµÍ³³õÊ¼»¯ **************************/
+  32          void SYS_Init(void)
+  33          {
+  34   1              LED_CLOSE(sys1);
+  35   1              STOP_CHARGE(sys1);
+  36   1      
+  37   1              sys1.bright_state                                       = NONE;
+  38   1              sys1.led_open_set_time                          = LED_OPEN_TIME * 128 / ((SLEEP_BIG_DARK & 0xFF) + (SLEEP_BIG_DARK >> 8) * 128)
+             - * 2 / 3;        // ³ýÒÔ1.5ÊÇÐÞÕýÏµÊý
+  39   1              sys1.led_close_lock_time                        = LED_CLOSE_LOCK_TIME / ((SLEEP_BIG_DARK & 0xFF) + (SLEEP_BIG_DARK >> 8) * 128
+             -) * 2 / 3;        // ³ýÒÔ1.5ÊÇÐÞÕýÏµÊý
+  40   1              sys1.led_close_time_count                       = sys1.led_close_lock_time;
+  41   1              sys1.charge_on_vin_threshold            = 1190 * 4096 / CHARGE_ON_VIN_THRESHOLD;                // ÄÚ²¿»ù×¼Ô´µçÑ¹Îª1.19V
+  42   1              sys1.charge_off_vin_threshold           = 1190 * 4096 / CHARGE_OFF_VIN_THRESHOLD;
+  43   1              sys1.charge_on_bright_threshold         = CHARGE_ON_BRIGHT_THRESSHOLD;
+  44   1              sys1.charge_off_bright_threshold        = CHARGE_OFF_BRIGHT_THRESSHOLD;
+  45   1              sys1.sound_led_threshold                        = SOUND_THRESHOLD;
+  46   1      }
+  47          
+  48          /******************** Ö÷º¯Êý **************************/
+  49          void main(void)
+  50          {
+C51 COMPILER V9.01   MAIN                                                                  02/22/2026 21:10:43 PAGE 2   
+
+  51   1      #if(AUTO_ADJUST_SOUND_THRESHOLD == 1)
+                      static u16 count = 0;
+              #endif
+  54   1      
+  55   1              // ÏµÍ³Æô¶¯Ç°ÏÈÏÈÅäÖÃ´®¿ÚIO£¬²¢ÑÓ³Ù10Ãë£¨±£Ö¤°²È«ÉÕÂ¼³ÌÐò£©
+  56   1              P3_MODE_IO_PU(GPIO_Pin_0 | GPIO_Pin_1);
+  57   1              for(sys1.temp = 0; sys1.temp<100; sys1.temp++) {
+  58   2                      delay_ms(100);
+  59   2              }
+  60   1      
+  61   1              EAXSFR();               /* À©Õ¹¼Ä´æÆ÷·ÃÎÊÊ¹ÄÜ */
+  62   1      
+  63   1              // Ó²¼þÍâÉè³õÊ¼»¯
+  64   1              GPIO_config();
+  65   1              ADC_config();
+  66   1              RTC_config();
+  67   1      #if(USE_UART_DEBUG != 0)
+                      UART_config();
+              #endif
+  70   1      
+  71   1              // Èí¼þÏµÍ³³õÊ¼»¯
+  72   1              SYS_Init();
+  73   1      
+  74   1              // ÄÚ²¿¸ßËÙ IRC Ê±ÖÓ£¬Í£Õñºó±»»½ÐÑºóÆðÕñ£¬µÈ´ý¶àÉÙ¸öÊ±ÖÓÊýºó¸ø MCU ¹©Ó¦Ê±ÖÓ
+  75   1              IRCDB = 0x10;
+  76   1              IAP_TPS = MAIN_Fosc / 1000000;
+  77   1      
+  78   1              // Ö÷Ñ­»·
+  79   1              while(1)
+  80   1              {
+  81   2                      EA = 0;                                 // ¹Ø±ÕÈ«¾ÖÖÐ¶Ï
+  82   2                      ADC_CONTR |= 0x80;              // ´ò¿ªADCµçÔ´
+  83   2      
+  84   2                      if(sys1.led_state == OFF) {             // ledÎ´±»µãÁÁ
+  85   3                              if(sys1.led_close_time_count < sys1.led_close_lock_time) {      // »¹´¦ÔÚ×´Ì¬Ëø¶¨ÆÚ¼ä
+  86   4                                      sys1.led_close_time_count++;
+  87   4                              } else {                        // ¿ÉÒÔÕý³£¸ü¸ÄÁÁ¶È×´Ì¬
+  88   4                                      // ¿ªÊ¼ÁÁ¶ÈµÄ²ÉÑù£¨·Ç×èÈû£©
+  89   4                                      Start_ADC(0);
+  90   4      
+  91   4                                      // »ñÈ¡ÁÁ¶È²ÉÑù½á¹û
+  92   4                                      for(sys1.temp = 0; sys1.temp<250; sys1.temp++) {
+  93   5                                              if(ADC_CONTR & ADC_FLAG) {
+  94   6                                                      ADC_CONTR &= ~ADC_FLAG;
+  95   6                                                      sys1.adc_bright_result = ((u16)ADC_RES << 8) | ADC_RESL;
+  96   6                                              }
+  97   5                                      }
+  98   4      #if (USE_UART_DEBUG != 0)
+                                              // sys1.adc_bright_result = 100;
+              #endif
+ 101   4                              }
+ 102   3                      }
+ 103   2      
+ 104   2                      if(sys1.adc_bright_result > ADC_Brightness_1) {                 // ºÜÁÁ£¨´ó°×Ìì£©
+ 105   3                              if(sys1.bright_state != BIG_BRIGHT) {           // ¸Õ¸ÕÇÐ»»µ½´Ë×´Ì¬
+ 106   4                                      sys1.bright_state = BIG_BRIGHT;
+ 107   4                                      LED_CLOSE(sys1);                // Ï¨ÃðLED
+ 108   4      
+ 109   4                                      // »ñÈ¡Ë¯ÃßÊ±¼ä
+ 110   4                                      sys1.sleep_time.min = (SLEEP_BIG_BRIGHT>>8) & 0xFF;
+ 111   4                                      sys1.sleep_time.sec = SLEEP_BIG_BRIGHT & 0xFF;
+ 112   4                              }
+C51 COMPILER V9.01   MAIN                                                                  02/22/2026 21:10:43 PAGE 3   
+
+ 113   3      
+ 114   3                              if(sys1.adc_bright_result >= sys1.charge_on_bright_threshold) {         // Ì«Ñô¹â¹»´ó
+ 115   4                                      // ¿ªÊ¼ï®µç³ØµçÑ¹µÄ²ÉÑù£¨·Ç×èÈû£©
+ 116   4                                      Start_ADC(15);
+ 117   4      
+ 118   4                                      // »ñÈ¡ï®µç³ØµçÑ¹²ÉÑù½á¹û
+ 119   4                                      sys1.adc_vin_result = 0;
+ 120   4                                      for(sys1.temp = 0; sys1.temp<250; sys1.temp++) {
+ 121   5                                              if(ADC_CONTR & ADC_FLAG) {
+ 122   6                                                      ADC_CONTR &= ~ADC_FLAG;
+ 123   6                                                      sys1.adc_vin_result = ((u16)ADC_RES << 8) | ADC_RESL;
+ 124   6                                              }
+ 125   5                                      }
+ 126   4      
+ 127   4                                      if(sys1.adc_vin_result >= sys1.charge_on_vin_threshold) {                       // µçÑ¹²»×ã£¬ÐèÒª³äµç
+ 128   5                                              START_CHARGE(sys1);             // ¿ªÆôÌ«ÑôÄÜ³äµç
+ 129   5                                      } else if(sys1.adc_vin_result < sys1.charge_off_vin_threshold) {        // ÒÑ¾­³ä¹»ÁË
+ 130   5                                              STOP_CHARGE(sys1);              // Í£Ö¹Ì«ÑôÄÜ³äµç
+ 131   5                                      }
+ 132   4                              } else if(sys1.adc_bright_result <= sys1.charge_off_bright_threshold) { // Ì«Ñô¹â²»¹»´ó
+ 133   4                                      STOP_CHARGE(sys1);              // Í£Ö¹Ì«ÑôÄÜ³äµç
+ 134   4                              }
+ 135   3                      } else if(sys1.adc_bright_result > ADC_Brightness_2) {  // ½ÏÁÁ
+ 136   3                              if(sys1.bright_state != SMALL_BRIGHT) {         // ¸Õ¸ÕÇÐ»»µ½´Ë×´Ì¬
+ 137   4                                      sys1.bright_state = SMALL_BRIGHT;
+ 138   4                                      LED_CLOSE(sys1);                // Ï¨ÃðLED
+ 139   4                                      STOP_CHARGE(sys1);              // Í£Ö¹Ì«ÑôÄÜ³äµç
+ 140   4      
+ 141   4                                      // »ñÈ¡Ë¯ÃßÊ±¼ä
+ 142   4                                      sys1.sleep_time.min = (SLEEP_SMALL_BRIGHT>>8) & 0xFF;
+ 143   4                                      sys1.sleep_time.sec = SLEEP_SMALL_BRIGHT & 0xFF;
+ 144   4                              }
+ 145   3      
+ 146   3                      } else if(sys1.adc_bright_result > ADC_Brightness_3) {  // ½Ï°µ£¨¿ìÒªÌìºÚ¡¢¸Õ¸ÕÌìÁÁ£©
+ 147   3                              if(sys1.bright_state != SMALL_DARK) {           // ¸Õ¸ÕÇÐ»»µ½´Ë×´Ì¬
+ 148   4                                      sys1.bright_state = SMALL_DARK;
+ 149   4                                      LED_CLOSE(sys1);                // Ï¨ÃðLED
+ 150   4                                      STOP_CHARGE(sys1);              // Í£Ö¹Ì«ÑôÄÜ³äµç
+ 151   4      
+ 152   4                                      // »ñÈ¡Ë¯ÃßÊ±¼ä
+ 153   4                                      sys1.sleep_time.min = (SLEEP_SMALL_DARK>>8) & 0xFF;
+ 154   4                                      sys1.sleep_time.sec = SLEEP_SMALL_DARK & 0xFF;
+ 155   4                              }
+ 156   3      
+ 157   3                      } else {                                                                                        // ºÜ°µ£¨ÌìºÚ£©
+ 158   3                              // ¿ªÊ¼ÒôÁ¿´óÐ¡µÄ²ÉÑù£¨·Ç×èÈû£©
+ 159   3                              Start_ADC(1);
+ 160   3      
+ 161   3                              if(sys1.bright_state != BIG_DARK) {                     // ¸Õ¸ÕÇÐ»»µ½´Ë×´Ì¬
+ 162   4                                      sys1.bright_state = BIG_DARK;
+ 163   4                                      STOP_CHARGE(sys1);              // Í£Ö¹Ì«ÑôÄÜ³äµç
+ 164   4      
+ 165   4                                      sys1.led_open_left_time = 0;            // ÇåÁãLEDµãÁÁÊ£ÓàÊ±¼ä¼ÆÊý
+ 166   4      
+ 167   4      #if(AUTO_ADJUST_SOUND_THRESHOLD == 1)
+                                              sys1.sound_led_threshold = SOUND_THRESHOLD;
+              #endif
+ 170   4      
+ 171   4                                      // »ñÈ¡Ë¯ÃßÊ±¼ä
+ 172   4                                      sys1.sleep_time.sec = (SLEEP_BIG_DARK>>8) & 0xFF;
+ 173   4                                      sys1.sleep_time.ssec = SLEEP_BIG_DARK & 0xFF;
+ 174   4                              }
+C51 COMPILER V9.01   MAIN                                                                  02/22/2026 21:10:43 PAGE 4   
+
+ 175   3      
+ 176   3                              // »ñÈ¡ÒôÁ¿´óÐ¡²ÉÑù½á¹û
+ 177   3                              sys1.adc_sound_result = 0;
+ 178   3                              for(sys1.temp = 0; sys1.temp<250; sys1.temp++) {
+ 179   4                                      if(ADC_CONTR & ADC_FLAG) {
+ 180   5                                              ADC_CONTR &= ~ADC_FLAG;
+ 181   5                                              sys1.adc_sound_result = ((u16)ADC_RES << 8) | ADC_RESL;
+ 182   5                                      }
+ 183   4                              }
+ 184   3      
+ 185   3                              if((sys1.adc_sound_result > sys1.sound_led_threshold)) {        // ÓÐÈËÀ´ÁË
+ 186   4                                      LED_OPEN(sys1);         // µãÁÁLED
+ 187   4                                      sys1.led_close_time_count = 0;                                          // ÇåÁã×ÔËø±£»¤Ê±¼ä
+ 188   4                                      sys1.led_open_left_time = sys1.led_open_set_time;       // ÉèÖÃLEDµãÁÁÊ±¼ä
+ 189   4      
+ 190   4      #if(AUTO_ADJUST_SOUND_THRESHOLD == 1)
+                                              if(sys1.sound_led_threshold >= SOUND_MAX_THRESHOLD) {
+                                                      sys1.sound_led_threshold = SOUND_MAX_THRESHOLD;
+                                              } else {
+                                                      sys1.sound_led_threshold += 10;
+                                              }
+              #endif
+ 197   4                              } else if(sys1.led_open_left_time != 0) {               // Ã»ÈËÀ´µ«ÊÇÊ±¼ä»¹Ã»µ½
+ 198   4                                      // LED_OPEN(sys1);              // µãÁÁLED
+ 199   4                                      sys1.led_open_left_time--;
+ 200   4                              } else {                                                                                // Ã»ÈËÀ´¶øÇÒÊ±¼äÒÑ¾­µ½ÁË
+ 201   4                                      LED_CLOSE(sys1);                // Ï¨ÃðLED
+ 202   4      
+ 203   4      #if(AUTO_ADJUST_SOUND_THRESHOLD == 1)
+                                              sys1.sound_led_threshold = SOUND_MAX_THRESHOLD;
+                                              
+                                              if(sys1.sound_led_threshold <= SOUND_MIN_THRESHOLD) {
+                                                      sys1.sound_led_threshold = SOUND_MIN_THRESHOLD;
+                                              } else {
+                                                      if(count++ > 100) {
+                                                              sys1.sound_led_threshold -= 1;
+                                                              count = 0;
+                                                      }
+                                              }
+              #endif
+ 215   4                              }
+ 216   3                      }
+ 217   2      
+ 218   2      #if(USE_UART_DEBUG != 0)
+                              // ´®¿ÚÍ¨ÐÅ²¿·Ö³ÌÐò
+                              TX1_write2buff(sys1.bright_state + '0');
+                              TX1_write2buff(',');
+                              sys1.temp = sys1.adc_bright_result;
+                              TX1SendDec(sys1.temp);
+                              TX1_write2buff(',');
+                              sys1.temp = sys1.adc_sound_result;
+                              TX1SendDec(sys1.temp);
+                              TX1_write2buff(',');
+                              sys1.temp = sys1.adc_vin_result;
+                              TX1SendDec(sys1.temp);
+                              PrintString1("\r\n");     //´®¿ÚÊä³ö»Ø³µ»»ÐÐ·û
+                              // delay_ms(20);
+              #endif
+ 233   2      
+ 234   2                      ADC_CONTR &= 0x7f;              // ¹Ø±ÕADCµçÔ´
+ 235   2                      EA = 1;                                 // Ê¹ÄÜÈ«¾ÖÖÐ¶Ï
+ 236   2      
+C51 COMPILER V9.01   MAIN                                                                  02/22/2026 21:10:43 PAGE 5   
+
+ 237   2                      // ÖØÐÂÅäÖÃRTC
+ 238   2                      sys1.temp = RTC_Reconfig(sys1.sleep_time.min, sys1.sleep_time.sec, sys1.sleep_time.ssec);
+ 239   2      
+ 240   2                      if(sys1.temp == SUCCESS) {              // RTCÅäÖÃ³É¹¦
+ 241   3      #if(USE_UART_DEBUG != 0)
+                                      // PrintString1("Enter Low Power Successfully\r\n");
+              #endif
+ 244   3      
+ 245   3                              RTCIF &= ~0x80;
+ 246   3                              NOP(5);
+ 247   3                              // ½øÈëË¯ÃßÄ£Ê½/´ý»úÄ£Ê½/µôµçÄ£Ê½
+ 248   3                              PCON = 0x02;
+ 249   3                              NOP(10);
+ 250   3      
+ 251   3      #if(USE_UART_DEBUG != 0)
+                                      // PrintString1("Exit Low Power Mode\r\n");
+              #endif
+ 254   3                      } else {                                                // RTCÅäÖÃÊ§°Ü
+ 255   3      #if(USE_UART_DEBUG != 0)
+                                      PrintString1("Enter Low Power Failed\r\n");
+              #endif
+ 258   3                      }
+ 259   2              }
+ 260   1      }
+ 261          
+ 262          //========================================================================
+ 263          // º¯Êý: RTC_ISR_Handler
+ 264          // ÃèÊö: RTCÖÐ¶Ïº¯Êý.
+ 265          // ²ÎÊý: none.
+ 266          // ·µ»Ø: none.
+ 267          //========================================================================
+ 268          void RTC_ISR_Handler (void) interrupt 13        //RTC_VECTOR
+ 269          {
+ 270   1              if(RTCIF & 0x80)    //ÄÖÖÓÖÐ¶Ï
+ 271   1              {
+ 272   2                      RTCIF &= ~0x80;
+ 273   2                      // RTCCR = 0x00;     // ¹Ø±ÕRTC
+ 274   2                      // RTC_Interrupt(0);
+ 275   2              }
+ 276   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    638    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     32    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+   EDATA SIZE       =   ----    ----
+   HDATA SIZE       =   ----    ----
+   XDATA CONST SIZE =   ----    ----
+   FAR CONST SIZE   =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

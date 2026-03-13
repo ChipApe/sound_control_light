@@ -1,0 +1,98 @@
+C51 COMPILER V9.01   STC8G_H_RTC                                                           02/22/2026 21:10:45 PAGE 1   
+
+
+C51 COMPILER V9.01, COMPILATION OF MODULE STC8G_H_RTC
+OBJECT MODULE PLACED IN .\list\STC8G_H_RTC.obj
+COMPILER INVOKED BY: D:\my_software\keil_C51\C51\BIN\C51.EXE STC8G_H_RTC.c OMF2 BROWSE DEBUG PRINT(.\list\STC8G_H_RTC.ls
+                    -t) OBJECT(.\list\STC8G_H_RTC.obj)
+
+line level    source
+
+   1          #include        "STC8G_H_RTC.h"
+   2          
+   3          //========================================================================
+   4          // 函数: u8   ADC_Inilize(ADC_InitTypeDef *ADCx)
+   5          // 描述: ADC初始化程序.
+   6          // 参数: ADCx: 结构参数,请参考头文件里的定义.
+   7          // 返回: none.
+   8          // 版本: V1.0, 2012-10-22
+   9          //========================================================================
+  10          u8      RTC_Inilize(RTC_InitTypeDef *RTCx)
+  11          {
+  12   1              if(RTCx->RTC_Year > 99) return FAIL;    //错误
+  13   1              if(RTCx->RTC_Month > 12)        return FAIL;    //错误
+  14   1              if(RTCx->RTC_Day > 31)  return FAIL;    //错误
+  15   1              if(RTCx->RTC_Hour > 23) return FAIL;    //错误
+  16   1              if(RTCx->RTC_Min > 59)  return FAIL;    //错误
+  17   1              if(RTCx->RTC_Sec > 59)  return FAIL;    //错误
+  18   1              if(RTCx->RTC_Ssec > 127)        return FAIL;    //错误
+  19   1              if(RTCx->RTC_ALAHour > 23)      return FAIL;    //错误
+  20   1              if(RTCx->RTC_ALAMin > 59)       return FAIL;    //错误
+  21   1              if(RTCx->RTC_ALASec > 59)       return FAIL;    //错误
+  22   1              if(RTCx->RTC_ALASsec > 127)     return FAIL;    //错误
+  23   1      
+  24   1              INIYEAR = RTCx->RTC_Year;
+  25   1              INIMONTH = RTCx->RTC_Month;
+  26   1              INIDAY = RTCx->RTC_Day;
+  27   1              INIHOUR = RTCx->RTC_Hour;
+  28   1              INIMIN = RTCx->RTC_Min;
+  29   1              INISEC = RTCx->RTC_Sec;
+  30   1              INISSEC = RTCx->RTC_Ssec;
+  31   1      
+  32   1              ALAHOUR = RTCx->RTC_ALAHour;    //闹钟小时
+  33   1              ALAMIN  = RTCx->RTC_ALAMin;             //闹钟分钟
+  34   1              ALASEC  = RTCx->RTC_ALASec;             //闹钟秒
+  35   1              ALASSEC = RTCx->RTC_ALASsec;    //闹钟1/128秒
+  36   1      
+  37   1              if(RTCx->RTC_Clock == RTC_IRC32KCR)
+  38   1              {
+  39   2                      //STC8H8K64U B版本芯片使用内部32K时钟，休眠无法唤醒
+  40   2                      IRC32KCR = 0x80;   //启动内部32K晶振.
+  41   2                      while (!(IRC32KCR & 1));  //等待时钟稳定
+  42   2                      RTCCFG = 0x03;    //选择内部32K时钟源，触发RTC寄存器初始化
+  43   2              }
+  44   1              else
+  45   1              {
+  46   2                      X32KCR = 0x80 + 0x40;   //启动外部32K晶振, 低增益+0x00, 高增益+0x40.
+  47   2                      while (!(X32KCR & 1));  //等待时钟稳定
+  48   2                      RTCCFG = 0x01;    //选择外部32K时钟源，触发RTC寄存器初始化
+  49   2              }
+  50   1      
+  51   1              if(RTCx->RTC_Enable == ENABLE)
+  52   1              {
+  53   2                      RTCCR = 0x01;     //RTC使能
+  54   2                      while(RTCCFG & 0x01);   //等待初始化完成,需要在 "RTC使能" 之后判断. 
+C51 COMPILER V9.01   STC8G_H_RTC                                                           02/22/2026 21:10:45 PAGE 2   
+
+  55   2                      //设置RTC时间需要32768Hz的1个周期时间,大约30.5us. 由于同步, 所以实际等待时间�
+             -�0~30.5us.
+  56   2                      //如果不等待设置完成就睡眠, 则RTC会由于设置没完成, 停止计数, 唤醒后才继续
+             -完成设置并继续计数.
+  57   2              }
+  58   1              else
+  59   1              {
+  60   2                      RTCCR = 0x00;     //RTC关闭
+  61   2              }
+  62   1              
+  63   1              return SUCCESS;
+  64   1      }
+  65          
+  66          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    323    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+   EDATA SIZE       =   ----    ----
+   HDATA SIZE       =   ----    ----
+   XDATA CONST SIZE =   ----    ----
+   FAR CONST SIZE   =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
